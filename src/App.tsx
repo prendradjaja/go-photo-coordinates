@@ -175,6 +175,13 @@ function App() {
     }
   }, [image])
 
+  useEffect(() => {
+    ;(window as unknown as Record<string, unknown>).printQuadCoordinates = () => {
+      console.log('Quad coordinates:', JSON.stringify(quad, null, 2))
+      return quad
+    }
+  }, [quad])
+
   const [dragging, setDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
