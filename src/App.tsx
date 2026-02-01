@@ -210,16 +210,19 @@ function App() {
               <path key={i} d={d} className={`grid-line ${mode === 'preview' ? 'preview' : ''}`} />
             ))}
           </svg>
-          {mode === 'edit' && quad.map((point, index) => (
-            <div
-              key={index}
-              className="quad-handle"
-              tabIndex={0}
-              style={{ left: `${point.x}%`, top: `${point.y}%` }}
-              onMouseDown={handleCornerMouseDown(index)}
-              onKeyDown={handleCornerKeyDown(index)}
-            />
-          ))}
+          {mode === 'edit' && quad.map((point, index) => {
+            const tabOrder = [1, 2, 4, 3]
+            return (
+              <div
+                key={index}
+                className="quad-handle"
+                tabIndex={tabOrder[index]}
+                style={{ left: `${point.x}%`, top: `${point.y}%` }}
+                onMouseDown={handleCornerMouseDown(index)}
+                onKeyDown={handleCornerKeyDown(index)}
+              />
+            )
+          })}
         </div>
       )}
     </div>
