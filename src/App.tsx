@@ -100,6 +100,7 @@ function App() {
 
   const handleCornerMouseDown = (index: number) => (e: React.MouseEvent) => {
     e.preventDefault()
+    ;(e.target as HTMLElement).focus()
     setDraggingCorner(index)
   }
 
