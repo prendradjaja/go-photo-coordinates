@@ -70,16 +70,18 @@ body {
 }
 
 .quad-handle {
-  fill: #fff;
-  stroke: #3b82f6;
-  stroke-width: 0.5;
-  vector-effect: non-scaling-stroke;
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border: 2px solid #3b82f6;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
   cursor: grab;
-  pointer-events: auto;
 }
 
 .quad-handle:hover {
-  fill: #3b82f6;
+  background: #3b82f6;
 }
 
 .quad-handle:active {

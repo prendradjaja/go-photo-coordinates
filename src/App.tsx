@@ -124,17 +124,15 @@ function App() {
           <img src={image} alt="Imported" draggable={false} />
           <svg className="quad-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
             <path d={quadPath} className="quad-path" />
-            {quad.map((point, index) => (
-              <circle
-                key={index}
-                cx={point.x}
-                cy={point.y}
-                r="2"
-                className="quad-handle"
-                onMouseDown={handleCornerMouseDown(index)}
-              />
-            ))}
           </svg>
+          {quad.map((point, index) => (
+            <div
+              key={index}
+              className="quad-handle"
+              style={{ left: `${point.x}%`, top: `${point.y}%` }}
+              onMouseDown={handleCornerMouseDown(index)}
+            />
+          ))}
         </div>
       )}
     </div>
