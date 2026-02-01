@@ -179,7 +179,7 @@ function App() {
   }, [])
 
   useEffect(() => {
-    if (image && image !== '/example.jpg') {
+    if (image && !LOAD_EXAMPLE_IMAGE) {
       setQuad(DEFAULT_QUAD)
     }
   }, [image])
