@@ -10,6 +10,14 @@ const DEFAULT_QUAD: Point[] = [
   { x: 25, y: 75 },
 ]
 
+// Used when LOAD_EXAMPLE_IMAGE is enabled
+const EXAMPLE_QUAD: Point[] = [
+  { x: 21.44491698101378, y: 9.119374321578668 },
+  { x: 74.14238095735676, y: 10.544407024965905 },
+  { x: 83.37112464864525, y: 88.56494753541708 },
+  { x: 15.426171095390853, y: 92.48378746973196 },
+]
+
 const GRID_SIZE = 19
 const COORDINATES_OFFSET = 1 // in grid cells
 
@@ -166,11 +174,12 @@ function App() {
   useEffect(() => {
     if (LOAD_EXAMPLE_IMAGE) {
       setImage('/example.jpg')
+      setQuad(EXAMPLE_QUAD)
     }
   }, [])
 
   useEffect(() => {
-    if (image) {
+    if (image && image !== '/example.jpg') {
       setQuad(DEFAULT_QUAD)
     }
   }, [image])
