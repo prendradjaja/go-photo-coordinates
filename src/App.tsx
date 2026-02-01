@@ -19,7 +19,9 @@ const EXAMPLE_QUAD: Point[] = [
 ]
 
 const GRID_SIZE = 19
-const COORDINATES_OFFSET = 1 // in grid cells
+const DEFAULT_LEFT_OFFSET = 1 // in grid cells
+const DEFAULT_BOTTOM_OFFSET = 1 // in grid cells
+const DEFAULT_FONT_SIZE = 18
 
 type Mode = 'edit' | 'preview'
 type LabelColor = 'white-black' | 'black-white' | 'white' | 'black'
@@ -171,6 +173,9 @@ function App() {
   const [draggingCorner, setDraggingCorner] = useState<number | null>(null)
   const [mode, setMode] = useState<Mode>('edit')
   const [labelColor, setLabelColor] = useState<LabelColor>('white-black')
+  const [leftOffset, setLeftOffset] = useState(DEFAULT_LEFT_OFFSET)
+  const [bottomOffset, setBottomOffset] = useState(DEFAULT_BOTTOM_OFFSET)
+  const [fontSize, setFontSize] = useState(DEFAULT_FONT_SIZE)
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -287,8 +292,8 @@ function App() {
 
   const quadPath = quad.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z'
   const gridLines = generateGridLines(quad, GRID_SIZE)
-  const leftLabels = generateLeftCoordinateLabels(quad, GRID_SIZE, COORDINATES_OFFSET)
-  const bottomLabels = generateBottomCoordinateLabels(quad, GRID_SIZE, COORDINATES_OFFSET)
+  const leftLabels = generateLeftCoordinateLabels(quad, GRID_SIZE, leftOffset)
+  const bottomLabels = generateBottomCoordinateLabels(quad, GRID_SIZE, bottomOffset)
 
   return (
     <div className="app">
@@ -350,6 +355,39 @@ function App() {
           />
           Black
         </label>
+        <span className="separator" />
+        <label className="slider-label">
+          Font
+          <input
+            type="range"
+            min="8"
+            max="36"
+            value={fontSize}
+            onChange={(e) => setFontSize(Number(e.target.value))}
+          />
+        </label>
+        <label className="slider-label">
+          Left
+          <input
+            type="range"
+            min="0"
+            max="3"
+            step="0.1"
+            value={leftOffset}
+            onChange={(e) => setLeftOffset(Number(e.target.value))}
+          />
+        </label>
+        <label className="slider-label">
+          Bottom
+          <input
+            type="range"
+            min="0"
+            max="3"
+            step="0.1"
+            value={bottomOffset}
+            onChange={(e) => setBottomOffset(Number(e.target.value))}
+          />
+        </label>
       </div>
       <input
         type="file"
@@ -389,7 +427,7 @@ function App() {
             <div
               key={`coord-left-${label}`}
               className={`coordinate-label ${labelColor}`}
-              style={{ left: `${position.x}%`, top: `${position.y}%` }}
+              style={{ left: `${position.x}%`, top: `${position.y}%`, fontSize }}
             >
               {label}
             </div>
@@ -398,7 +436,7 @@ function App() {
             <div
               key={`coord-bottom-${label}`}
               className={`coordinate-label ${labelColor}`}
-              style={{ left: `${position.x}%`, top: `${position.y}%` }}
+              style={{ left: `${position.x}%`, top: `${position.y}%`, fontSize }}
             >
               {label}
             </div>
