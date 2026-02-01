@@ -45,7 +45,6 @@ function App() {
   const [image, setImage] = useState<string | null>(null)
   const [quad, setQuad] = useState<Point[]>(DEFAULT_QUAD)
   const [draggingCorner, setDraggingCorner] = useState<number | null>(null)
-  const [selectedCorner, setSelectedCorner] = useState<number | null>(null)
   const [mode, setMode] = useState<Mode>('edit')
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -101,43 +100,35 @@ function App() {
 
   const handleCornerMouseDown = (index: number) => (e: React.MouseEvent) => {
     e.preventDefault()
-    setSelectedCorner(index)
     setDraggingCorner(index)
   }
 
   const ARROW_STEP = 0.5
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (selectedCorner === null || mode !== 'edit') return
+  const handleCornerKeyDown = (index: number) => (e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? ARROW_STEP * 0.25 : ARROW_STEP
 
-      const step = e.shiftKey ? ARROW_STEP * 0.25 : ARROW_STEP
-
-      const deltas: Record<string, Point> = {
-        ArrowUp: { x: 0, y: -step },
-        ArrowDown: { x: 0, y: step },
-        ArrowLeft: { x: -step, y: 0 },
-        ArrowRight: { x: step, y: 0 },
-      }
-
-      const delta = deltas[e.key]
-      if (!delta) return
-
-      e.preventDefault()
-      setQuad((prev) => {
-        const newQuad = [...prev]
-        const current = newQuad[selectedCorner]
-        newQuad[selectedCorner] = {
-          x: Math.max(0, Math.min(100, current.x + delta.x)),
-          y: Math.max(0, Math.min(100, current.y + delta.y)),
-        }
-        return newQuad
-      })
+    const deltas: Record<string, Point> = {
+      ArrowUp: { x: 0, y: -step },
+      ArrowDown: { x: 0, y: step },
+      ArrowLeft: { x: -step, y: 0 },
+      ArrowRight: { x: step, y: 0 },
     }
 
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [selectedCorner, mode])
+    const delta = deltas[e.key]
+    if (!delta) return
+
+    e.preventDefault()
+    setQuad((prev) => {
+      const newQuad = [...prev]
+      const current = newQuad[index]
+      newQuad[index] = {
+        x: Math.max(0, Math.min(100, current.x + delta.x)),
+        y: Math.max(0, Math.min(100, current.y + delta.y)),
+      }
+      return newQuad
+    })
+  }
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (draggingCorner === null || !containerRef.current) return
@@ -222,9 +213,11 @@ function App() {
           {mode === 'edit' && quad.map((point, index) => (
             <div
               key={index}
-              className={`quad-handle ${selectedCorner === index ? 'selected' : ''}`}
+              className="quad-handle"
+              tabIndex={0}
               style={{ left: `${point.x}%`, top: `${point.y}%` }}
               onMouseDown={handleCornerMouseDown(index)}
+              onKeyDown={handleCornerKeyDown(index)}
             />
           ))}
         </div>
