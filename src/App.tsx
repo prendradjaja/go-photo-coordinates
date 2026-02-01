@@ -111,7 +111,10 @@ function generateGridLines(quad: Point[], gridSize: number): string[] {
 
 type CoordinateLabel = { label: string; position: Point }
 
-function generateCoordinateLabels(
+// A-T, skipping I (Go convention)
+const COLUMN_LABELS = 'ABCDEFGHJKLMNOPQRST'
+
+function generateLeftCoordinateLabels(
   quad: Point[],
   gridSize: number,
   offset: number
@@ -127,6 +130,27 @@ function generateCoordinateLabels(
     const v = 1 - (i - 1) / (gridSize - 1)
     const position = applyHomography(h, u, v)
     labels.push({ label: String(i), position })
+  }
+
+  return labels
+}
+
+function generateBottomCoordinateLabels(
+  quad: Point[],
+  gridSize: number,
+  offset: number
+): CoordinateLabel[] {
+  const h = computeHomography(quad)
+  const labels: CoordinateLabel[] = []
+
+  // v position: offset grid cells below the bottom edge
+  const v = 1 + offset / (gridSize - 1)
+
+  for (let i = 0; i < gridSize; i++) {
+    // u position: left to right
+    const u = i / (gridSize - 1)
+    const position = applyHomography(h, u, v)
+    labels.push({ label: COLUMN_LABELS[i], position })
   }
 
   return labels
@@ -245,7 +269,8 @@ function App() {
 
   const quadPath = quad.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z'
   const gridLines = generateGridLines(quad, GRID_SIZE)
-  const coordinateLabels = generateCoordinateLabels(quad, GRID_SIZE, COORDINATES_OFFSET)
+  const leftLabels = generateLeftCoordinateLabels(quad, GRID_SIZE, COORDINATES_OFFSET)
+  const bottomLabels = generateBottomCoordinateLabels(quad, GRID_SIZE, COORDINATES_OFFSET)
 
   return (
     <div className="app">
@@ -303,9 +328,18 @@ function App() {
               <path key={i} d={d} className={`grid-line ${mode === 'preview' ? 'preview' : ''}`} />
             ))}
           </svg>
-          {coordinateLabels.map(({ label, position }) => (
+          {leftLabels.map(({ label, position }) => (
             <div
-              key={`coord-${label}`}
+              key={`coord-left-${label}`}
+              className={`coordinate-label ${mode === 'preview' ? 'preview' : ''}`}
+              style={{ left: `${position.x}%`, top: `${position.y}%` }}
+            >
+              {label}
+            </div>
+          ))}
+          {bottomLabels.map(({ label, position }) => (
+            <div
+              key={`coord-bottom-${label}`}
               className={`coordinate-label ${mode === 'preview' ? 'preview' : ''}`}
               style={{ left: `${position.x}%`, top: `${position.y}%` }}
             >
