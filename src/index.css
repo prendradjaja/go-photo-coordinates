@@ -76,26 +76,26 @@ body {
 }
 
 .quad-path {
-  fill: rgba(59, 130, 246, 0.2);
-  stroke: #3b82f6;
-  stroke-width: 0.5;
+  fill: rgba(249, 115, 22, 0.2);
+  stroke: #f97316;
+  stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
 
 .quad-path.preview {
-  fill: rgba(239, 68, 68, 0.2);
-  stroke: #ef4444;
+  fill: rgba(249, 115, 22, 0.2);
+  stroke: #f97316;
 }
 
 .grid-line {
   fill: none;
-  stroke: #3b82f6;
-  stroke-width: 0.5;
+  stroke: #f97316;
+  stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
 
 .grid-line.preview {
-  stroke: #ef4444;
+  stroke: #f97316;
 }
 
 .quad-handle {
@@ -103,14 +103,14 @@ body {
   width: 12px;
   height: 12px;
   background: #fff;
-  border: 2px solid #3b82f6;
+  border: 2px solid #f97316;
   border-radius: 50%;
   transform: translate(-50%, -50%);
   cursor: grab;
 }
 
 .quad-handle:hover {
-  background: #3b82f6;
+  background: #f97316;
 }
 
 .quad-handle:active {
