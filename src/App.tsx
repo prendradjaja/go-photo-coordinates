@@ -11,6 +11,7 @@ const DEFAULT_QUAD: Point[] = [
 ]
 
 const GRID_SIZE = 19
+const COORDINATES_OFFSET = 1 // in grid cells
 
 type Mode = 'edit' | 'preview'
 
@@ -106,6 +107,29 @@ function generateGridLines(quad: Point[], gridSize: number): string[] {
   }
 
   return lines
+}
+
+type CoordinateLabel = { label: string; position: Point }
+
+function generateCoordinateLabels(
+  quad: Point[],
+  gridSize: number,
+  offset: number
+): CoordinateLabel[] {
+  const h = computeHomography(quad)
+  const labels: CoordinateLabel[] = []
+
+  // u position: offset grid cells to the left of the left edge
+  const u = -offset / (gridSize - 1)
+
+  for (let i = 1; i <= gridSize; i++) {
+    // v position: 1 at bottom, gridSize at top
+    const v = 1 - (i - 1) / (gridSize - 1)
+    const position = applyHomography(h, u, v)
+    labels.push({ label: String(i), position })
+  }
+
+  return labels
 }
 
 function App() {
@@ -221,6 +245,7 @@ function App() {
 
   const quadPath = quad.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z'
   const gridLines = generateGridLines(quad, GRID_SIZE)
+  const coordinateLabels = generateCoordinateLabels(quad, GRID_SIZE, COORDINATES_OFFSET)
 
   return (
     <div className="app">
@@ -278,6 +303,15 @@ function App() {
               <path key={i} d={d} className={`grid-line ${mode === 'preview' ? 'preview' : ''}`} />
             ))}
           </svg>
+          {coordinateLabels.map(({ label, position }) => (
+            <div
+              key={`coord-${label}`}
+              className={`coordinate-label ${mode === 'preview' ? 'preview' : ''}`}
+              style={{ left: `${position.x}%`, top: `${position.y}%` }}
+            >
+              {label}
+            </div>
+          ))}
           {mode === 'edit' && quad.map((point, index) => {
             const tabOrder = [1, 2, 4, 3]
             return (

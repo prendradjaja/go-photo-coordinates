@@ -122,3 +122,21 @@ body {
 .quad-handle:active {
   cursor: grabbing;
 }
+
+.coordinate-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #f97316;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  text-shadow:
+    -1px -1px 0 #fff,
+    1px -1px 0 #fff,
+    -1px 1px 0 #fff,
+    1px 1px 0 #fff;
+}
+
+.coordinate-label.preview {
+  color: #f97316;
+}
