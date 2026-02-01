@@ -10,7 +10,7 @@ const DEFAULT_QUAD: Point[] = [
   { x: 25, y: 75 },
 ]
 
-const GRID_SIZE = 6
+const GRID_SIZE = 19
 
 type Mode = 'edit' | 'preview'
 
