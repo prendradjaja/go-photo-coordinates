@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-
-const LOAD_EXAMPLE_IMAGE = true
+import { LOAD_EXAMPLE_IMAGE } from './config'
 
 type Point = { x: number; y: number }
 
