@@ -14,28 +14,95 @@ const GRID_SIZE = 19
 
 type Mode = 'edit' | 'preview'
 
-function lerp(a: Point, b: Point, t: number): Point {
-  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
+// Compute homography matrix mapping unit square to quad
+// Returns 9-element array [h11, h12, h13, h21, h22, h23, h31, h32, h33]
+function computeHomography(quad: Point[]): number[] {
+  // Unit square corners -> quad corners
+  // (0,0) -> topLeft, (1,0) -> topRight, (1,1) -> bottomRight, (0,1) -> bottomLeft
+  const src = [
+    { x: 0, y: 0 },
+    { x: 1, y: 0 },
+    { x: 1, y: 1 },
+    { x: 0, y: 1 },
+  ]
+
+  // Build 8x8 system Ax = b where x = [h11,h12,h13,h21,h22,h23,h31,h32], h33 = 1
+  const A: number[][] = []
+  const b: number[] = []
+
+  for (let i = 0; i < 4; i++) {
+    const u = src[i].x
+    const v = src[i].y
+    const x = quad[i].x
+    const y = quad[i].y
+
+    A.push([u, v, 1, 0, 0, 0, -x * u, -x * v])
+    b.push(x)
+    A.push([0, 0, 0, u, v, 1, -y * u, -y * v])
+    b.push(y)
+  }
+
+  // Gaussian elimination with partial pivoting
+  const n = 8
+  const aug = A.map((row, i) => [...row, b[i]])
+
+  for (let col = 0; col < n; col++) {
+    // Find pivot
+    let maxRow = col
+    for (let row = col + 1; row < n; row++) {
+      if (Math.abs(aug[row][col]) > Math.abs(aug[maxRow][col])) {
+        maxRow = row
+      }
+    }
+    ;[aug[col], aug[maxRow]] = [aug[maxRow], aug[col]]
+
+    // Eliminate
+    for (let row = col + 1; row < n; row++) {
+      const factor = aug[row][col] / aug[col][col]
+      for (let j = col; j <= n; j++) {
+        aug[row][j] -= factor * aug[col][j]
+      }
+    }
+  }
+
+  // Back substitution
+  const h = new Array(n).fill(0)
+  for (let i = n - 1; i >= 0; i--) {
+    h[i] = aug[i][n]
+    for (let j = i + 1; j < n; j++) {
+      h[i] -= aug[i][j] * h[j]
+    }
+    h[i] /= aug[i][i]
+  }
+
+  return [...h, 1]
+}
+
+function applyHomography(h: number[], u: number, v: number): Point {
+  const x = h[0] * u + h[1] * v + h[2]
+  const y = h[3] * u + h[4] * v + h[5]
+  const w = h[6] * u + h[7] * v + h[8]
+  return { x: x / w, y: y / w }
 }
 
 function generateGridLines(quad: Point[], gridSize: number): string[] {
-  const [topLeft, topRight, bottomRight, bottomLeft] = quad
+  const h = computeHomography(quad)
   const lines: string[] = []
 
-  // Horizontal lines (interpolate between left and right edges)
+  // Horizontal lines
   for (let i = 1; i < gridSize - 1; i++) {
-    const t = i / (gridSize - 1)
-    const leftPoint = lerp(topLeft, bottomLeft, t)
-    const rightPoint = lerp(topRight, bottomRight, t)
-    lines.push(`M ${leftPoint.x} ${leftPoint.y} L ${rightPoint.x} ${rightPoint.y}`)
+    const v = i / (gridSize - 1)
+    const left = applyHomography(h, 0, v)
+    const right = applyHomography(h, 1, v)
+    lines.push(`M ${left.x} ${left.y} L ${right.x} ${right.y}`)
   }
 
-  // Vertical lines (interpolate between top and bottom edges)
+  // Vertical lines
   for (let i = 1; i < gridSize - 1; i++) {
-    const t = i / (gridSize - 1)
-    const topPoint = lerp(topLeft, topRight, t)
-    const bottomPoint = lerp(bottomLeft, bottomRight, t)
-    lines.push(`M ${topPoint.x} ${topPoint.y} L ${bottomPoint.x} ${bottomPoint.y}`)
+    const u = i / (gridSize - 1)
+    const top = applyHomography(h, u, 0)
+    const bottom = applyHomography(h, u, 1)
+    lines.push(`M ${top.x} ${top.y} L ${bottom.x} ${bottom.y}`)
   }
 
   return lines
