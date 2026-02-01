@@ -10,10 +10,13 @@ const DEFAULT_QUAD: Point[] = [
   { x: 25, y: 75 },
 ]
 
+type Mode = 'edit' | 'preview'
+
 function App() {
   const [image, setImage] = useState<string | null>(null)
   const [quad, setQuad] = useState<Point[]>(DEFAULT_QUAD)
   const [draggingCorner, setDraggingCorner] = useState<number | null>(null)
+  const [mode, setMode] = useState<Mode>('edit')
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -96,6 +99,28 @@ function App() {
 
   return (
     <div className="app">
+      <div className="controls">
+        <label>
+          <input
+            type="radio"
+            name="mode"
+            value="edit"
+            checked={mode === 'edit'}
+            onChange={() => setMode('edit')}
+          />
+          Edit
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="mode"
+            value="preview"
+            checked={mode === 'preview'}
+            onChange={() => setMode('preview')}
+          />
+          Preview
+        </label>
+      </div>
       <input
         type="file"
         ref={fileInputRef}
@@ -123,9 +148,9 @@ function App() {
         >
           <img src={image} alt="Imported" draggable={false} />
           <svg className="quad-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d={quadPath} className="quad-path" />
+            <path d={quadPath} className={`quad-path ${mode === 'preview' ? 'preview' : ''}`} />
           </svg>
-          {quad.map((point, index) => (
+          {mode === 'edit' && quad.map((point, index) => (
             <div
               key={index}
               className="quad-handle"

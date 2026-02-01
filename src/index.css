@@ -20,6 +20,19 @@ body {
   padding: 20px;
 }
 
+.controls {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
 .drop-zone {
   border: 2px dashed #ccc;
   border-radius: 12px;
@@ -67,6 +80,11 @@ body {
   stroke: #3b82f6;
   stroke-width: 0.5;
   vector-effect: non-scaling-stroke;
+}
+
+.quad-path.preview {
+  fill: rgba(239, 68, 68, 0.2);
+  stroke: #ef4444;
 }
 
 .quad-handle {
