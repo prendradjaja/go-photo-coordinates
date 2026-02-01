@@ -10,7 +10,36 @@ const DEFAULT_QUAD: Point[] = [
   { x: 25, y: 75 },
 ]
 
+const GRID_SIZE = 5
+
 type Mode = 'edit' | 'preview'
+
+function lerp(a: Point, b: Point, t: number): Point {
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
+}
+
+function generateGridLines(quad: Point[], gridSize: number): string[] {
+  const [topLeft, topRight, bottomRight, bottomLeft] = quad
+  const lines: string[] = []
+
+  // Horizontal lines (interpolate between left and right edges)
+  for (let i = 1; i < gridSize; i++) {
+    const t = i / gridSize
+    const leftPoint = lerp(topLeft, bottomLeft, t)
+    const rightPoint = lerp(topRight, bottomRight, t)
+    lines.push(`M ${leftPoint.x} ${leftPoint.y} L ${rightPoint.x} ${rightPoint.y}`)
+  }
+
+  // Vertical lines (interpolate between top and bottom edges)
+  for (let i = 1; i < gridSize; i++) {
+    const t = i / gridSize
+    const topPoint = lerp(topLeft, topRight, t)
+    const bottomPoint = lerp(bottomLeft, bottomRight, t)
+    lines.push(`M ${topPoint.x} ${topPoint.y} L ${bottomPoint.x} ${bottomPoint.y}`)
+  }
+
+  return lines
+}
 
 function App() {
   const [image, setImage] = useState<string | null>(null)
@@ -96,6 +125,7 @@ function App() {
   }
 
   const quadPath = quad.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z'
+  const gridLines = generateGridLines(quad, GRID_SIZE)
 
   return (
     <div className="app">
@@ -149,6 +179,9 @@ function App() {
           <img src={image} alt="Imported" draggable={false} />
           <svg className="quad-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
             <path d={quadPath} className={`quad-path ${mode === 'preview' ? 'preview' : ''}`} />
+            {gridLines.map((d, i) => (
+              <path key={i} d={d} className={`grid-line ${mode === 'preview' ? 'preview' : ''}`} />
+            ))}
           </svg>
           {mode === 'edit' && quad.map((point, index) => (
             <div

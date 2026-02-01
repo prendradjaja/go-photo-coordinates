@@ -87,6 +87,17 @@ body {
   stroke: #ef4444;
 }
 
+.grid-line {
+  fill: none;
+  stroke: #3b82f6;
+  stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.grid-line.preview {
+  stroke: #ef4444;
+}
+
 .quad-handle {
   position: absolute;
   width: 12px;
