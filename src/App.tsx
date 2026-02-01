@@ -35,9 +35,6 @@ function App() {
       ) : (
         <div className="image-container">
           <img src={image} alt="Imported" />
-          <button className="change-btn" onClick={handleClick}>
-            Change Image
-          </button>
         </div>
       )}
     </div>
