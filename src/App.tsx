@@ -355,7 +355,8 @@ function App() {
           />
           Black
         </label>
-        <span className="separator" />
+      </div>
+      <div className="controls">
         <label className="slider-label">
           Font
           <input
