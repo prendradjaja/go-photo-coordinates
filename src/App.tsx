@@ -2,11 +2,11 @@ import { useState, useRef } from 'react'
 
 function App() {
   const [image, setImage] = useState<string | null>(null)
+  const [dragging, setDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file && file.type.startsWith('image/')) {
+  const loadFile = (file: File) => {
+    if (file.type.startsWith('image/')) {
       const reader = new FileReader()
       reader.onload = (event) => {
         setImage(event.target?.result as string)
@@ -15,8 +15,29 @@ function App() {
     }
   }
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) loadFile(file)
+  }
+
   const handleClick = () => {
     fileInputRef.current?.click()
+  }
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault()
+    setDragging(true)
+  }
+
+  const handleDragLeave = () => {
+    setDragging(false)
+  }
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault()
+    setDragging(false)
+    const file = e.dataTransfer.files[0]
+    if (file) loadFile(file)
   }
 
   return (
@@ -29,8 +50,14 @@ function App() {
         hidden
       />
       {!image ? (
-        <div className="drop-zone" onClick={handleClick}>
-          <p>Click to import an image</p>
+        <div
+          className={`drop-zone ${dragging ? 'dragging' : ''}`}
+          onClick={handleClick}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+        >
+          <p>Click or drag an image here</p>
         </div>
       ) : (
         <div className="image-container">
