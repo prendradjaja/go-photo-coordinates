@@ -22,6 +22,7 @@ const GRID_SIZE = 19
 const COORDINATES_OFFSET = 1 // in grid cells
 
 type Mode = 'edit' | 'preview'
+type LabelColor = 'white-black' | 'black-white' | 'white' | 'black'
 
 // Compute homography matrix mapping unit square to quad
 // Returns 9-element array [h11, h12, h13, h21, h22, h23, h31, h32, h33]
@@ -169,6 +170,7 @@ function App() {
   const [quad, setQuad] = useState<Point[]>(DEFAULT_QUAD)
   const [draggingCorner, setDraggingCorner] = useState<number | null>(null)
   const [mode, setMode] = useState<Mode>('edit')
+  const [labelColor, setLabelColor] = useState<LabelColor>('white-black')
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -311,6 +313,43 @@ function App() {
           />
           Preview
         </label>
+        <span className="separator" />
+        <label>
+          <input
+            type="radio"
+            name="labelColor"
+            checked={labelColor === 'white-black'}
+            onChange={() => setLabelColor('white-black')}
+          />
+          White/Black
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="labelColor"
+            checked={labelColor === 'black-white'}
+            onChange={() => setLabelColor('black-white')}
+          />
+          Black/White
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="labelColor"
+            checked={labelColor === 'white'}
+            onChange={() => setLabelColor('white')}
+          />
+          White
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="labelColor"
+            checked={labelColor === 'black'}
+            onChange={() => setLabelColor('black')}
+          />
+          Black
+        </label>
       </div>
       <input
         type="file"
@@ -338,16 +377,18 @@ function App() {
           onMouseLeave={handleMouseUp}
         >
           <img src={image} alt="Imported" draggable={false} />
-          <svg className="quad-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d={quadPath} className={`quad-path ${mode === 'preview' ? 'preview' : ''}`} />
-            {gridLines.map((d, i) => (
-              <path key={i} d={d} className={`grid-line ${mode === 'preview' ? 'preview' : ''}`} />
-            ))}
-          </svg>
+          {mode === 'edit' && (
+            <svg className="quad-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path d={quadPath} className="quad-path" />
+              {gridLines.map((d, i) => (
+                <path key={i} d={d} className="grid-line" />
+              ))}
+            </svg>
+          )}
           {leftLabels.map(({ label, position }) => (
             <div
               key={`coord-left-${label}`}
-              className={`coordinate-label ${mode === 'preview' ? 'preview' : ''}`}
+              className={`coordinate-label ${labelColor}`}
               style={{ left: `${position.x}%`, top: `${position.y}%` }}
             >
               {label}
@@ -356,7 +397,7 @@ function App() {
           {bottomLabels.map(({ label, position }) => (
             <div
               key={`coord-bottom-${label}`}
-              className={`coordinate-label ${mode === 'preview' ? 'preview' : ''}`}
+              className={`coordinate-label ${labelColor}`}
               style={{ left: `${position.x}%`, top: `${position.y}%` }}
             >
               {label}
