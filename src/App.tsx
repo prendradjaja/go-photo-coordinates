@@ -10,7 +10,7 @@ const DEFAULT_QUAD: Point[] = [
   { x: 25, y: 75 },
 ]
 
-const GRID_SIZE = 5
+const GRID_SIZE = 6
 
 type Mode = 'edit' | 'preview'
 
@@ -23,16 +23,16 @@ function generateGridLines(quad: Point[], gridSize: number): string[] {
   const lines: string[] = []
 
   // Horizontal lines (interpolate between left and right edges)
-  for (let i = 1; i < gridSize; i++) {
-    const t = i / gridSize
+  for (let i = 1; i < gridSize - 1; i++) {
+    const t = i / (gridSize - 1)
     const leftPoint = lerp(topLeft, bottomLeft, t)
     const rightPoint = lerp(topRight, bottomRight, t)
     lines.push(`M ${leftPoint.x} ${leftPoint.y} L ${rightPoint.x} ${rightPoint.y}`)
   }
 
   // Vertical lines (interpolate between top and bottom edges)
-  for (let i = 1; i < gridSize; i++) {
-    const t = i / gridSize
+  for (let i = 1; i < gridSize - 1; i++) {
+    const t = i / (gridSize - 1)
     const topPoint = lerp(topLeft, topRight, t)
     const bottomPoint = lerp(bottomLeft, bottomRight, t)
     lines.push(`M ${topPoint.x} ${topPoint.y} L ${bottomPoint.x} ${bottomPoint.y}`)
