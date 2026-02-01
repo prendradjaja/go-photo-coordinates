@@ -111,11 +111,13 @@ function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (selectedCorner === null || mode !== 'edit') return
 
+      const step = e.shiftKey ? ARROW_STEP * 0.25 : ARROW_STEP
+
       const deltas: Record<string, Point> = {
-        ArrowUp: { x: 0, y: -ARROW_STEP },
-        ArrowDown: { x: 0, y: ARROW_STEP },
-        ArrowLeft: { x: -ARROW_STEP, y: 0 },
-        ArrowRight: { x: ARROW_STEP, y: 0 },
+        ArrowUp: { x: 0, y: -step },
+        ArrowDown: { x: 0, y: step },
+        ArrowLeft: { x: -step, y: 0 },
+        ArrowRight: { x: step, y: 0 },
       }
 
       const delta = deltas[e.key]
