@@ -1,7 +1,15 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
+
+const LOAD_EXAMPLE_IMAGE = true
 
 function App() {
   const [image, setImage] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (LOAD_EXAMPLE_IMAGE) {
+      setImage('/example.jpg')
+    }
+  }, [])
   const [dragging, setDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
