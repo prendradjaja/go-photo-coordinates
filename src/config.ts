@@ -1,1 +1,1 @@
-export const LOAD_EXAMPLE_IMAGE = true
+export const LOAD_EXAMPLE_IMAGE = false
