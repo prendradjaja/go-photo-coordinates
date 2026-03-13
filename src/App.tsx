@@ -146,6 +146,26 @@ function generateLeftCoordinateLabels(
   return labels
 }
 
+function generateRightCoordinateLabels(
+  quad: Point[],
+  gridSize: number,
+  offset: number
+): CoordinateLabel[] {
+  const h = computeHomography(quad)
+  const labels: CoordinateLabel[] = []
+
+  // u position: offset grid cells to the right of the right edge
+  const u = 1 + offset / (gridSize - 1)
+
+  for (let i = 1; i <= gridSize; i++) {
+    const v = 1 - (i - 1) / (gridSize - 1)
+    const position = applyHomography(h, u, v)
+    labels.push({ label: String(i), position })
+  }
+
+  return labels
+}
+
 function generateBottomCoordinateLabels(
   quad: Point[],
   gridSize: number,
@@ -159,6 +179,26 @@ function generateBottomCoordinateLabels(
 
   for (let i = 0; i < gridSize; i++) {
     // u position: left to right
+    const u = i / (gridSize - 1)
+    const position = applyHomography(h, u, v)
+    labels.push({ label: COLUMN_LABELS[i], position })
+  }
+
+  return labels
+}
+
+function generateTopCoordinateLabels(
+  quad: Point[],
+  gridSize: number,
+  offset: number
+): CoordinateLabel[] {
+  const h = computeHomography(quad)
+  const labels: CoordinateLabel[] = []
+
+  // v position: offset grid cells above the top edge
+  const v = -offset / (gridSize - 1)
+
+  for (let i = 0; i < gridSize; i++) {
     const u = i / (gridSize - 1)
     const position = applyHomography(h, u, v)
     labels.push({ label: COLUMN_LABELS[i], position })
@@ -293,7 +333,9 @@ function App() {
   const quadPath = quad.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z'
   const gridLines = generateGridLines(quad, GRID_SIZE)
   const leftLabels = generateLeftCoordinateLabels(quad, GRID_SIZE, leftOffset)
+  const rightLabels = generateRightCoordinateLabels(quad, GRID_SIZE, leftOffset)
   const bottomLabels = generateBottomCoordinateLabels(quad, GRID_SIZE, bottomOffset)
+  const topLabels = generateTopCoordinateLabels(quad, GRID_SIZE, bottomOffset)
 
   return (
     <div className="app">
@@ -368,7 +410,7 @@ function App() {
           />
         </label>
         <label className="slider-label">
-          Left
+          Left/Right
           <input
             type="range"
             min="0"
@@ -379,7 +421,7 @@ function App() {
           />
         </label>
         <label className="slider-label">
-          Bottom
+          Top/Bottom
           <input
             type="range"
             min="0"
@@ -433,9 +475,27 @@ function App() {
               {label}
             </div>
           ))}
+          {rightLabels.map(({ label, position }) => (
+            <div
+              key={`coord-right-${label}`}
+              className={`coordinate-label ${labelColor}`}
+              style={{ left: `${position.x}%`, top: `${position.y}%`, fontSize }}
+            >
+              {label}
+            </div>
+          ))}
           {bottomLabels.map(({ label, position }) => (
             <div
               key={`coord-bottom-${label}`}
+              className={`coordinate-label ${labelColor}`}
+              style={{ left: `${position.x}%`, top: `${position.y}%`, fontSize }}
+            >
+              {label}
+            </div>
+          ))}
+          {topLabels.map(({ label, position }) => (
+            <div
+              key={`coord-top-${label}`}
               className={`coordinate-label ${labelColor}`}
               style={{ left: `${position.x}%`, top: `${position.y}%`, fontSize }}
             >
